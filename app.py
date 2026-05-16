@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 import os
 from io import BytesIO
 from flask import Flask, request, send_file, render_template_string, render_template
