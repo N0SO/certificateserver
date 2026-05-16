@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import os
 from io import BytesIO
-from flask import Flask, request, send_file, render_template_string
+from flask import Flask, request, send_file, render_template_string, render_template
 from PIL import Image, ImageDraw, ImageFont
 from findawards import findAllAwards as findAwards
 
@@ -70,44 +70,34 @@ def selectOne():
     if not awlo.awlist:
         return f'STATION callsign {station} not found.', 400
 
-    awl=awlo.awlist
-
-    # Select your certificate from a list
-    tempstg = """<!DOCTYPE html>
-<html>
-<head>
-    <title>Select Your Certificate</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <h2>Select Your Certificate:</h2>
-    <table>
-    <tr><th>ID</th><th>STATION</th><th>NAME</th><th>AWARD</th><th>DOWNLOAD</th></tr>"""
-    i=1
-    for a in awl:
+    ap = []
+    for a in awlo.awlist:
         #print(f'{a=}')
-        award = f'{a["RANK"]} {a["AWARD"].upper()}'
-        tempstg += f"<tr><td>{i}</td><td>{a['STATION']}</td><td>{a['NAME']}</td><td>{award}</td>"
+        station = a["STATION"].upper()
+        name = a["NAME"].upper()
+        place = a["RANK"].upper()
+        award = a["AWARD"].upper()
+        link =''
+        display = ''
+
         if 'SPELL ' not in  award:
-            tempstg += f"""<td><a href='./generate?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}'>Download</a></td></tr>"""
+             link = f"./generate?station={station}&ops={a['OPERATORS']}&name={name}&award={award}"
+             display = f"{place} {award}"
         else:
             # SHOWME or MISSOURI
+            display = award
             if 'SHOWME' in award:
+                link = f"./genshowme?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}"
+				#display = award
                 award =f'S-{a["S"]} H-{a["H"]} O-{a["O"]} W-{a["W"]} M-{a["M"]} E-{a["E"]}'
-                tempstg += f"""<td><a href='./genshowme?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}'>Download</a></td></tr>"""
             elif 'MISSOURI' in award:
-                #print(f'{a=}')
+                link = f"<a href='./genmissouri?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}"
+				#display = award
                 award =f'M-{a["M"]} I-{a["I1"]} S-{a["S1"]} S-{a["S2"]} O-{a["O"]} U-{a["U"]} R-{a["R"]} I-{a["I2"]}'
-                tempstg += f"""<td><a href='./genmissouri?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}'>Download</a></td></tr>"""
             else:
                 print(f"""I don't know how to {award} ***""")
-        i+=1
-    tempstg += """
-    </table>
-</body>
-</html>
-    """
-    return render_template_string(tempstg)
+        ap.append({"station": station, "name": name, "place": place, "award": award, "display": display, "link": link})
+    return render_template('test.html', awl=ap)
 
 @app.route('/generate', methods=['GET'])
 def generate_certificate():
@@ -340,6 +330,17 @@ def generate_missouri():
 
     except Exception as e:
         return f"An error occurred: {str(e)}", 500
+
+@app.route('/test')
+def test():
+    fruits = ['apple', 'orange', 'pear', 'pineapple', 'durian']
+    return render_template(
+        'test.html',
+        name='bob',
+        age=40,
+        fruits=a
+    )
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
