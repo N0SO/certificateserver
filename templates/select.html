@@ -1,0 +1,23 @@
+<html>
+	<head>
+    <title>Select Your Certificate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+	
+    <h2>Select Your Certificate:</h2>
+    <table>
+    <tr><th>ID</th><th>STATION</th><th>NAME</th><th>AWARD</th><th>DOWNLOAD</th></tr>
+	{% for a in awl %}
+	  <tr>
+		<td>{{ loop.index }}</td>
+		<td>{{ a.station }}</td>
+		<td>{{ a.name }}</td>
+		<td>{{ a.display }}</td>
+		<td><a href="{{ a.link }}">Download</a></td>
+	  </tr>
+	{% endfor %}    </table>
+
+</body>
+</head>

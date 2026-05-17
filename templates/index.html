@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head> 
+    <title>MOQP Certificate Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h2>Download Your MOQP Certificate(s)</h2>
+    <form action="/select" method="get">
+        <input type="text" name="call" placeholder="Enter MOQP Callsign" required><br><br>
+        <button type="submit">Get Certificate</button>
+    </form>
+</body>
+</html>

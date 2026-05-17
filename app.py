@@ -9,23 +9,6 @@ VERSION = '0.1.0'
 
 app = Flask(__name__)
 
-LANDING_PAGE = """
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Certificate Generator</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <h2>Download Your MOQP Certificate(s)</h2>
-    <form action="/select" method="get">
-        <input type="text" name="call" placeholder="Enter MOQP Callsign" required><br><br>
-        <button type="submit">Get Certificate</button>
-    </form>
-</body>
-</html>
-"""
-
 # ==========================================
 # CONFIGURATION: FIX COORDINATES HERE
 # ==========================================
@@ -50,7 +33,7 @@ AWARD_BASE_Y = 2080     # Top pixel row where Award text should start
 
 @app.route('/')
 def home():
-    return render_template_string(LANDING_PAGE)
+    return render_template('index.html')
 
 @app.route('/select', methods=['GET'])
 def selectOne():
@@ -81,23 +64,22 @@ def selectOne():
         display = ''
 
         if 'SPELL ' not in  award:
+             award = f"{place} {award}" 
+             display = award
              link = f"./generate?station={station}&ops={a['OPERATORS']}&name={name}&award={award}"
-             display = f"{place} {award}"
         else:
             # SHOWME or MISSOURI
             display = award
             if 'SHOWME' in award:
+                award = f'S-{a["S"]} H-{a["H"]} O-{a["O"]} W-{a["W"]} M-{a["M"]} E-{a["E"]}'
                 link = f"./genshowme?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}"
-				#display = award
-                award =f'S-{a["S"]} H-{a["H"]} O-{a["O"]} W-{a["W"]} M-{a["M"]} E-{a["E"]}'
             elif 'MISSOURI' in award:
-                link = f"<a href='./genmissouri?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}"
-				#display = award
                 award =f'M-{a["M"]} I-{a["I1"]} S-{a["S1"]} S-{a["S2"]} O-{a["O"]} U-{a["U"]} R-{a["R"]} I-{a["I2"]}'
+                link = f"./genmissouri?station={a['STATION']}&ops={a['OPERATORS']}&name={a['NAME']}&award={award}"
             else:
                 print(f"""I don't know how to {award} ***""")
         ap.append({"station": station, "name": name, "place": place, "award": award, "display": display, "link": link})
-    return render_template('test.html', awl=ap)
+    return render_template('select.html', awl=ap)
 
 @app.route('/generate', methods=['GET'])
 def generate_certificate():
@@ -109,7 +91,7 @@ def generate_certificate():
 
     try:
         # 2. Load the base PNG template
-        template_path = os.path.join('templates', 'certificate_template.png')
+        template_path = os.path.join('templates', 'images/certificate_template.png')
         image = Image.open(template_path).convert("RGB")
         draw = ImageDraw.Draw(image)
 
