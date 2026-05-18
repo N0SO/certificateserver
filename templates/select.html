@@ -4,9 +4,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
-<body>
+<body style="background-color:lightcyan;">
 	
     <h2>Select Your Certificate:</h2>
+    <p>Click the 'Download' link to download/display your certificate.<br>
+       After download, use your browser 'BACK' button to return here 
+       and download the next certificate.</p>
     <table>
     <tr><th>ID</th><th>STATION</th><th>NAME</th><th>AWARD</th><th>DOWNLOAD</th></tr>
 	{% for a in awl %}
