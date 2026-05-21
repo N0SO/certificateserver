@@ -5,31 +5,9 @@ from flask import Flask, request, send_file, render_template_string, render_temp
 from PIL import Image, ImageDraw, ImageFont
 from findawards import findAllAwards as findAwards
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 
 app = Flask(__name__)
-
-# ==========================================
-# CONFIGURATION: FIX COORDINATES HERE
-# ==========================================
-# Target X coordinates should be the exact horizontal CENTER of your placeholder zones.
-# STATION
-STATION_CENTER_X = 1298   # Center pixel column for STATION
-STATION_BASE_Y = 1137      # Top pixel row where Name text should start
-
-#NAME
-NAME_CENTER_X = 1298
-NAME_BASE_Y = 1420
-
-OPS_CENTER_X = 1298
-OPS_BASE_Y = 1660
-
-PLACE_CENTER_X = 1298
-PLACE_BASE_Y = 1890
-
-AWARD_CENTER_X = 1298  # Center pixel column for Award
-AWARD_BASE_Y = 2080     # Top pixel row where Award text should start
-# ==========================================
 
 @app.route('/')
 def home():
@@ -64,9 +42,9 @@ def selectOne():
         display = ''
 
         if 'SPELL ' not in  award:
-             award = f"{place} {award}" 
-             display = award
-             link = f"./generate?station={station}&ops={a['OPERATORS']}&name={name}&award={award}"
+             #award = f"{place} {award}" 
+             display = f"{place} {award}"
+             link = f"./generate?station={station}&ops={a['OPERATORS']}&name={name}&place={place}&award={award}"
         else:
             # SHOWME or MISSOURI
             display = award
@@ -84,8 +62,31 @@ def selectOne():
 @app.route('/generate', methods=['GET'])
 def generate_certificate():
 
+    # ==========================================
+    # CONFIGURATION: FIX COORDINATES HERE
+    # ==========================================
+    # Target X coordinates should be the exact horizontal CENTER of your placeholder zones.
+    # STATION
+    STATION_CENTER_X = 1298   # Center pixel column for STATION
+    STATION_BASE_Y = 1137      # Top pixel row where Name text should start
+
+    #NAME
+    NAME_CENTER_X = 1298
+    NAME_BASE_Y = 1420
+
+    OPS_CENTER_X = 1298
+    OPS_BASE_Y = 1660
+
+    PLACE_CENTER_X = 1298
+    PLACE_BASE_Y = 1980
+
+    AWARD_CENTER_X = 1298  # Center pixel column for Award
+    AWARD_BASE_Y = 2080     # Top pixel row where Award text should start
+    # ==========================================
+
     name = request.args.get('name', '').strip()
     ops = request.args.get('ops', '').strip()
+    place = request.args.get('place').strip()
     award = request.args.get('award', '').strip()
     station = request.args.get('station', '').strip()
 
@@ -123,13 +124,19 @@ def generate_certificate():
         ops_x = OPS_CENTER_X - (ops_width / 2)
         draw.text((ops_x, OPS_BASE_Y), ops, font=ops_font, fill=(0, 0, 0))
 
-        # 7 Draw Award (Calculate offset to keep it centered on AWARD_CENTER_X)
+        # 7.1 Draw Place (Calculate offset to keep it centered on PLACE_CENTER_X)
+        place_bbox = draw.textbbox((0, 0), place, font=award_font)
+        place_width = place_bbox[2] - place_bbox[0]
+        place_x = AWARD_CENTER_X - (place_width / 2)
+        draw.text((place_x, PLACE_BASE_Y), place, font=award_font, fill=(40, 40, 40))
+
+        # 7.2 Draw Award (Calculate offset to keep it centered on AWARD_CENTER_X)
         award_bbox = draw.textbbox((0, 0), award, font=award_font)
         award_width = award_bbox[2] - award_bbox[0]
         award_x = AWARD_CENTER_X - (award_width / 2)
         draw.text((award_x, AWARD_BASE_Y), award, font=award_font, fill=(40, 40, 40))
 
-        # 6. Stream file straight out of memory
+        # 8. Stream file straight out of memory
         img_io = BytesIO()
         image.save(img_io, 'PNG')
         img_io.seek(0)
