@@ -96,6 +96,8 @@ def generate_certificate():
         image = Image.open(template_path).convert("RGB")
         draw = ImageDraw.Draw(image)
 
+        print(f'Certificate width = {image.width}')
+
         # 3. Load scalable system fonts
         try:
             name_font = ImageFont.truetype("arial.ttf", 120)   # Larger for Name
@@ -124,11 +126,19 @@ def generate_certificate():
         ops_x = OPS_CENTER_X - (ops_width / 2)
         draw.text((ops_x, OPS_BASE_Y), ops, font=ops_font, fill=(0, 0, 0))
 
-        # 7.1 Draw Place (Calculate offset to keep it centered on PLACE_CENTER_X)
-        place_bbox = draw.textbbox((0, 0), place, font=award_font)
-        place_width = place_bbox[2] - place_bbox[0]
-        place_x = AWARD_CENTER_X - (place_width / 2)
-        draw.text((place_x, PLACE_BASE_Y), place, font=award_font, fill=(40, 40, 40))
+        fullaward=f'{place} {award}'
+        faw_bbox = draw.textbbox((0,0), fullaward, font=award_font)
+        faw_width = faw_bbox[2] - faw_bbox[0]
+        print(f'full award box width = {faw_bbox[2] - faw_bbox[0]}')
+        if (faw_width <= (image.width *.8)):
+            award = fullaward # Add PLACE text to the front end of award
+        else: # Draw separate PLACE and AWARD lines 
+
+            # 7.1 Draw Place (Calculate offset to keep it centered on PLACE_CENTER_X)
+            place_bbox = draw.textbbox((0, 0), place, font=award_font)
+            place_width = place_bbox[2] - place_bbox[0]
+            place_x = AWARD_CENTER_X - (place_width / 2)
+            draw.text((place_x, PLACE_BASE_Y), place, font=award_font, fill=(40, 40, 40))
 
         # 7.2 Draw Award (Calculate offset to keep it centered on AWARD_CENTER_X)
         award_bbox = draw.textbbox((0, 0), award, font=award_font)
@@ -255,15 +265,14 @@ def generate_missouri():
     NAME_BASE_Y = 710
 
     OPS_CENTER_X = 1235
-    OPS_BASE_Y = 820
+    OPS_BASE_Y = 825
 
     #PLACE_CENTER_X = 1298
     #PLACE_BASE_Y = 1890
 
     AWARD_CENTER_X = 1235  # Center pixel column for Award
-    AWARD_BASE_Y = 2460     # Top pixel row where Award text should start
+    AWARD_BASE_Y = 2515     # Top pixel row where Award text should start
 # ==========================================
-
     try:
         # 2. Load the base PNG template
         template_path = os.path.join('templates', 'images/missouri_template.png')
